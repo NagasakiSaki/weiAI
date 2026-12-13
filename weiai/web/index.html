@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>weiAI · 训练工作台</title><link rel="stylesheet" href="/app.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="bar">
+<div class="brand"><svg width="36" height="34" viewBox="0 0 36 34" fill="currentColor"><path d="M1 5h7l7 15-4 8zM12 5h7l7 15-4 8zM24 5h10l-5 11z"/></svg>weiAI</div>
+<span class="divide"></span><strong>训练工作台</strong>
+<span class="space"></span><a href="/">自动训练首页</a><small id="cpu"></small><span class="online" id="online">正在连接</span>
+</div></header>
+<main>
+<div class="title"><div><div class="eyebrow">STRONGHOLD PROTOCOL　 /　 SOLO 20</div>
+<h1>独立规程 20 <span>策略训练</span></h1></div><button id="help">使用说明　↗</button></div>
+<div id="error" role="alert" hidden></div>
+<div class="workspace">
+<aside><form id="form" class="panel">
+<div class="head"><h2>新建训练</h2><span class="tag">本机模拟</span></div>
+<label>研究模式<select id="mode">
+<option value="paired">多未来搜索 · 配对验证</option>
+<option value="replay">单局回溯 · 重走原路线</option>
+<option value="lesson">失败驱动训练</option>
+<option value="uniform">均匀抽样训练 · 对照</option>
+<option value="">进化搜索 · M6 原版</option>
+</select></label>
+<fieldset id="study">
+<div class="fields">
+<label>随机未来数<input name="samples" required type="number" value="2" min="2" max="16"></label>
+<label>候选宽度<input name="width" type="number" required min="2" max="6" value="5"></label>
+<label class="learn">回溯局数<input name="cases" type="number" required min="1" max="256" value="16"></label>
+<label class="lesson">推演轮数<input name="depth" type="number" required min="1" max="4" value="2"></label>
+<label class="paired">验证种子数<input name="test" required type="number" min="1" max="1024" value="16"></label>
+<label class="lesson">从末轮回退<input name="back" type="number" required min="0" max="3" value="1"></label>
+<label class="replay">指定轮次<input name="turn" type="number" required min="0" max="14" value="0"></label>
+<label class="replay">轮内第几步<input name="decision" type="number" required min="0" max="128" value="0"></label>
+<label>CPU 并发<input id="parallel" name="workers" required type="number" min="1" max="6" value="3"></label>
+</div>
+<p id="explain"></p>
+</fieldset>
+<fieldset id="evolution" disabled hidden>
+<div class="presets"><button type="button" data-i="0">快速试跑</button><button type="button" data-i="1" class="chosen">标准训练</button><button type="button" data-i="2">深度搜索</button></div>
+<label>起始策略<select id="base" name="base"><option value="capital">补核理财 · M6</option><option value="boost">滚动调位</option><option value="carry">追核</option><option value="flex">灵活布阵</option><option value="repeat">重复特质</option><option value="workshop">维多利亚工坊</option></select></label>
+<label>验收对照<select name="control"><option value="capital">补核理财 · M6</option><option value="pivot">看层升店 · M5.1</option></select></label>
+<div class="fields">
+<label>迭代代数<input required type="number" name="generations" min="1" max="20"></label>
+<label>每代策略数<input required type="number" name="population" min="2" max="12"></label>
+<label>每策略训练局数<input required type="number" name="train" min="1" max="512"></label>
+<label>复选局数 / 策略<input required type="number" name="select" min="1" max="1024"></label>
+<label>验收局数 / 策略<input required type="number" name="test" min="1" max="4096"></label>
+<label>CPU 并发<input required id="workers" type="number" name="workers" min="1" max="6"></label>
+</div></fieldset>
+<label><span id="seedLabel">随机种子</span><div class="seed"><input required type="number" id="seed" name="seed" min="1" max="2147483647"><button type="button" id="random" title="更换种子">⟳</button></div></label>
+<div class="cost"><span>预计总局数</span><b id="cost"></b></div>
+<button class="primary" id="start" disabled>▶　开始训练</button>
+<p>每局含多个推演分支，预计总局数只计原局和验证局。关闭网页后服务继续运行。</p>
+</form></aside>
+<div class="right">
+<section class="panel" id="overview">
+<div class="head"><h2 id="name">训练概览</h2><span id="status" class="tag"></span><span class="space"></span><button id="toggle" hidden></button><select id="phase" aria-label="查看阶段"></select></div>
+<div id="progress"><div id="fill"></div></div><div class="sub" id="info"></div>
+<div id="charts"><div class="stats" id="stats"></div>
+<div class="head"><h3>累计通关率</h3><span class="space"></span><small>横轴为各策略已完成局数</small></div>
+<div id="plot"></div><div id="legend"></div></div>
+<div id="reviewStats" hidden></div>
+</section>
+<section class="panel">
+<div class="head"><h2 id="compareTitle">策略对照</h2><span class="space"></span><a id="policy" hidden>策略 JSON ↓</a><a id="csv">逐局 CSV ↓</a></div>
+<div class="scroll"><table><thead><tr><th>策略</th><th>胜场 / 局数</th><th>通关率</th><th>Boss 到达</th><th>平均削血</th><th>平均轮数</th></tr></thead><tbody id="scores"></tbody></table></div>
+<div id="winner" hidden></div>
+<div id="caseBox" hidden>
+<div class="head"><h3>分支复盘</h3><span class="space"></span><select id="caseSeed" aria-label="复盘种子"></select><button type="button" id="rewind">回溯此局</button><a id="caseDownload" download="weiAI-case.json">局面 JSON ↓</a></div>
+<div id="caseText"></div><div id="rounds"></div><details id="rawActions"><summary>查看本轮操作顺序</summary><div id="actions"></div></details>
+</div>
+<details id="details" hidden><summary>查看本次训练配置</summary><div id="params"></div></details>
+</section>
+</div>
+</div>
+<section class="panel history"><div class="head"><h2>训练记录</h2><span class="space"></span><small>自动保存至本机</small></div>
+<div class="scroll"><table><thead><tr><th>任务</th><th>创建时间</th><th>阶段</th><th>完成局数</th><th>状态</th><th>操作</th></tr></thead><tbody id="history"></tbody></table></div></section>
+<footer>weiAI　 /　 国服 2.8.01　 ·　 Rust simcore　 ·　 模拟器部分技能与攻击时序为估算值</footer>
+</main>
+<dialog id="guide"><div class="head"><h2>如何训练策略</h2><span class="space"></span><button id="close">关闭</button></div>
+<p>多未来搜索使用同一组模拟情景比较候选。战斗评分依次看存活次数和生命总和，主 Boss 看胜场和伤害总和。运营推演到主 Boss 时依次比较胜场、抵达轮次之和、伤害，提前截断时比较存活次数、轮次和生命。小样本评分仅供排序。</p>
+<p>单局回溯从补核理财的实际种子重放。选择指定轮次或从最后一轮回退，再比较第一个可替代的商店操作。失败驱动与均匀抽样使用旧 256 局学习操作偏好，再在相同配置种子生成的新面板上验证。查看「回溯学习」阶段可检查样本。</p>
+<h3>进化搜索</h3><p>第一次建议选「快速试跑」，检查流程后用「标准训练」或「深度搜索」。并发越高，CPU 和内存占用越多。</p>
+<h3>01　训练</h3><p>每一代保留上一代冠军，并改变升店、追牌、过渡、配装、售牌和前瞻参数。每组用相同种子比赛，按通关率、全样本削血、平均轮数依次选优。训练采用策略参数搜索，不涉及神经网络权重。</p>
+<h3>02　复选与验收</h3><p>末代前两名进入复选，胜者再与指定基线配对。三阶段种子区间互斥。保持随机种子和配置可复现同组实验，调参后请换新种子独立验收。小样本成绩波动较大。</p>
+<h3>03　复用</h3><p>任务完成后点击「用此策略继续」，填写新训练规模。旧记录保留在本机。CSV 含每局结局，JSON 含复选冠军参数。验收结果不会回流到本次训练。</p>
+<p>通关按第 14 轮主线计算，平均削血只统计到达 Boss 的局。参考数据来自已完成的配对验收，和新任务分开显示。暂停需要等待已开始的对局结束。</p>
+</dialog>
+</body></html>

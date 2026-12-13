@@ -1,0 +1,84 @@
+{
+  "binary": "9ae653684fe0ed8b3736fc18783bd251e08c30479f806b07275b5eb681ea8e14",
+  "settings": {
+    "SIMCORE_COMBAT_TIME_SCALE": "2"
+  },
+  "games": [
+    {
+      "seed": 1896973245,
+      "m65": {
+        "stage": "act3autochess_m10",
+        "win": 0,
+        "passed": 8,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "ede56c0bf796"
+      },
+      "m7": {
+        "stage": "act3autochess_m10",
+        "win": 0,
+        "passed": 8,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "ede56c0bf796"
+      }
+    },
+    {
+      "seed": 1829609985,
+      "m65": {
+        "stage": "act3autochess_m03",
+        "win": 0,
+        "passed": 6,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "be91a84e304b"
+      },
+      "m7": {
+        "stage": "act3autochess_m03",
+        "win": 0,
+        "passed": 6,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "be91a84e304b"
+      }
+    },
+    {
+      "seed": 1671562110,
+      "m65": {
+        "stage": "act3autochess_m11",
+        "win": 0,
+        "passed": 11,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "fd806258ba06"
+      },
+      "m7": {
+        "stage": "act3autochess_m11",
+        "win": 0,
+        "passed": 11,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "fd806258ba06"
+      }
+    },
+    {
+      "seed": 1794294895,
+      "m65": {
+        "stage": "act3autochess_m04",
+        "win": 0,
+        "passed": 10,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "7ececfe3dc28"
+      },
+      "m7": {
+        "stage": "act3autochess_m04",
+        "win": 0,
+        "passed": 10,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "7ececfe3dc28"
+      }
+    }
+  ]
+}

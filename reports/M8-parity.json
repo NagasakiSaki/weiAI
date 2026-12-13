@@ -1,0 +1,354 @@
+{
+  "game": "act3autochess@V3_1_1",
+  "pack": "2460ba000d01c264e5761acb158f1692e6163b8b05fcb0dd7c2f9cd3abcb6a5e",
+  "waves": [
+    {
+      "js": {
+        "index": 0,
+        "seed": 1,
+        "engine": "JS",
+        "killed": 0,
+        "leaks": 8,
+        "damage": 19161.654999999995,
+        "seconds": 60,
+        "reason": "timeout",
+        "deaths": 1,
+        "total": 8
+      },
+      "rust": {
+        "index": 0,
+        "seed": 1,
+        "engine": "Rust",
+        "killed": 0,
+        "leaks": 8,
+        "damage": 17410.754999999994,
+        "seconds": 60.0,
+        "reason": "timeout",
+        "deaths": 1,
+        "total": 8
+      },
+      "same_clear": true,
+      "same_leaks": true,
+      "damage_delta": -1750.9000000000015
+    },
+    {
+      "js": {
+        "index": 0,
+        "seed": 7,
+        "engine": "JS",
+        "killed": 0,
+        "leaks": 8,
+        "damage": 19668.905,
+        "seconds": 60,
+        "reason": "timeout",
+        "deaths": 1,
+        "total": 8
+      },
+      "rust": {
+        "index": 0,
+        "seed": 7,
+        "engine": "Rust",
+        "killed": 0,
+        "leaks": 8,
+        "damage": 18120.905,
+        "seconds": 60.0,
+        "reason": "timeout",
+        "deaths": 1,
+        "total": 8
+      },
+      "same_clear": true,
+      "same_leaks": true,
+      "damage_delta": -1548.0
+    },
+    {
+      "js": {
+        "index": 0,
+        "seed": 19,
+        "engine": "JS",
+        "killed": 0,
+        "leaks": 8,
+        "damage": 19668.905,
+        "seconds": 60,
+        "reason": "timeout",
+        "deaths": 1,
+        "total": 8
+      },
+      "rust": {
+        "index": 0,
+        "seed": 19,
+        "engine": "Rust",
+        "killed": 0,
+        "leaks": 8,
+        "damage": 18120.905,
+        "seconds": 60.0,
+        "reason": "timeout",
+        "deaths": 1,
+        "total": 8
+      },
+      "same_clear": true,
+      "same_leaks": true,
+      "damage_delta": -1548.0
+    },
+    {
+      "js": {
+        "index": 1,
+        "seed": 1,
+        "engine": "JS",
+        "killed": 2,
+        "leaks": 6,
+        "damage": 39689.87599999995,
+        "seconds": 45.4,
+        "reason": "cleared",
+        "deaths": 1,
+        "total": 8
+      },
+      "rust": {
+        "index": 1,
+        "seed": 1,
+        "engine": "Rust",
+        "killed": 3,
+        "leaks": 5,
+        "damage": 39872.36849999995,
+        "seconds": 50.2,
+        "reason": "cleared",
+        "deaths": 1,
+        "total": 8
+      },
+      "same_clear": true,
+      "same_leaks": false,
+      "damage_delta": 182.4925000000003
+    },
+    {
+      "js": {
+        "index": 1,
+        "seed": 7,
+        "engine": "JS",
+        "killed": 3,
+        "leaks": 5,
+        "damage": 39872.368499999946,
+        "seconds": 45.4,
+        "reason": "cleared",
+        "deaths": 1,
+        "total": 8
+      },
+      "rust": {
+        "index": 1,
+        "seed": 7,
+        "engine": "Rust",
+        "killed": 3,
+        "leaks": 5,
+        "damage": 39872.36849999994,
+        "seconds": 50.2,
+        "reason": "cleared",
+        "deaths": 1,
+        "total": 8
+      },
+      "same_clear": true,
+      "same_leaks": true,
+      "damage_delta": -7.275957614183426e-12
+    },
+    {
+      "js": {
+        "index": 1,
+        "seed": 19,
+        "engine": "JS",
+        "killed": 3,
+        "leaks": 5,
+        "damage": 39872.368499999946,
+        "seconds": 45.4,
+        "reason": "cleared",
+        "deaths": 1,
+        "total": 8
+      },
+      "rust": {
+        "index": 1,
+        "seed": 19,
+        "engine": "Rust",
+        "killed": 3,
+        "leaks": 5,
+        "damage": 39872.36849999994,
+        "seconds": 50.2,
+        "reason": "cleared",
+        "deaths": 1,
+        "total": 8
+      },
+      "same_clear": true,
+      "same_leaks": true,
+      "damage_delta": -7.275957614183426e-12
+    },
+    {
+      "js": {
+        "index": 2,
+        "seed": 1,
+        "engine": "JS",
+        "killed": 3,
+        "leaks": 5,
+        "damage": 42178.48749999996,
+        "seconds": 46.767,
+        "reason": "cleared",
+        "deaths": 0,
+        "total": 8
+      },
+      "rust": {
+        "index": 2,
+        "seed": 1,
+        "engine": "Rust",
+        "killed": 3,
+        "leaks": 5,
+        "damage": 40630.48749999996,
+        "seconds": 48.8,
+        "reason": "cleared",
+        "deaths": 0,
+        "total": 8
+      },
+      "same_clear": true,
+      "same_leaks": true,
+      "damage_delta": -1548.0
+    },
+    {
+      "js": {
+        "index": 2,
+        "seed": 7,
+        "engine": "JS",
+        "killed": 3,
+        "leaks": 5,
+        "damage": 43416.19249999997,
+        "seconds": 47.567,
+        "reason": "cleared",
+        "deaths": 0,
+        "total": 8
+      },
+      "rust": {
+        "index": 2,
+        "seed": 7,
+        "engine": "Rust",
+        "killed": 3,
+        "leaks": 5,
+        "damage": 41868.19249999996,
+        "seconds": 49.367,
+        "reason": "cleared",
+        "deaths": 0,
+        "total": 8
+      },
+      "same_clear": true,
+      "same_leaks": true,
+      "damage_delta": -1548.0000000000073
+    },
+    {
+      "js": {
+        "index": 2,
+        "seed": 19,
+        "engine": "JS",
+        "killed": 3,
+        "leaks": 5,
+        "damage": 42747.60199999997,
+        "seconds": 48.1,
+        "reason": "cleared",
+        "deaths": 0,
+        "total": 8
+      },
+      "rust": {
+        "index": 2,
+        "seed": 19,
+        "engine": "Rust",
+        "killed": 3,
+        "leaks": 5,
+        "damage": 41199.60199999997,
+        "seconds": 49.4,
+        "reason": "cleared",
+        "deaths": 0,
+        "total": 8
+      },
+      "same_clear": true,
+      "same_leaks": true,
+      "damage_delta": -1548.0
+    },
+    {
+      "js": {
+        "index": 3,
+        "seed": 1,
+        "engine": "JS",
+        "killed": 2,
+        "leaks": 6,
+        "damage": 39410.05599999996,
+        "seconds": 47.233,
+        "reason": "cleared",
+        "deaths": 1,
+        "total": 8
+      },
+      "rust": {
+        "index": 3,
+        "seed": 1,
+        "engine": "Rust",
+        "killed": 2,
+        "leaks": 6,
+        "damage": 37646.85649999997,
+        "seconds": 49.1,
+        "reason": "cleared",
+        "deaths": 1,
+        "total": 8
+      },
+      "same_clear": true,
+      "same_leaks": true,
+      "damage_delta": -1763.199499999988
+    },
+    {
+      "js": {
+        "index": 3,
+        "seed": 7,
+        "engine": "JS",
+        "killed": 3,
+        "leaks": 5,
+        "damage": 39881.57599999995,
+        "seconds": 46.2,
+        "reason": "cleared",
+        "deaths": 1,
+        "total": 8
+      },
+      "rust": {
+        "index": 3,
+        "seed": 7,
+        "engine": "Rust",
+        "killed": 3,
+        "leaks": 5,
+        "damage": 38135.97649999997,
+        "seconds": 48.067,
+        "reason": "cleared",
+        "deaths": 1,
+        "total": 8
+      },
+      "same_clear": true,
+      "same_leaks": true,
+      "damage_delta": -1745.599499999982
+    },
+    {
+      "js": {
+        "index": 3,
+        "seed": 19,
+        "engine": "JS",
+        "killed": 3,
+        "leaks": 5,
+        "damage": 39881.57599999996,
+        "seconds": 46.167,
+        "reason": "cleared",
+        "deaths": 1,
+        "total": 8
+      },
+      "rust": {
+        "index": 3,
+        "seed": 19,
+        "engine": "Rust",
+        "killed": 3,
+        "leaks": 5,
+        "damage": 38135.97649999996,
+        "seconds": 48.067,
+        "reason": "cleared",
+        "deaths": 1,
+        "total": 8
+      },
+      "same_clear": true,
+      "same_leaks": true,
+      "damage_delta": -1745.5994999999966
+    }
+  ]
+}

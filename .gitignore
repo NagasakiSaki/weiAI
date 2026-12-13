@@ -1,0 +1,14 @@
+/.upstreams/
+/.toolchain/
+/.venv/
+/runs/
+/dist/
+__pycache__/
+*.py[cod]
+*.token
+*.sqlite*
+*.db
+.env
+.env.*
+*.pem
+*.key

@@ -1,0 +1,208 @@
+{
+  "mode": "mode_single_funny",
+  "seed": 4,
+  "actions": [
+    [
+      "pickBondGroup",
+      0
+    ],
+    [
+      "infoReady"
+    ],
+    [
+      "pickBand",
+      "band_qalaisa"
+    ],
+    [
+      "pickDiy",
+      []
+    ],
+    [
+      "buy",
+      0
+    ],
+    [
+      "move",
+      "hand/9",
+      {
+        "area": "board",
+        "col": 6,
+        "row": 11
+      },
+      "RIGHT"
+    ],
+    [
+      "levelUp"
+    ],
+    [
+      "levelUp"
+    ],
+    [
+      "buy",
+      2
+    ],
+    [
+      "move",
+      "hand/9",
+      {
+        "area": "board",
+        "col": 7,
+        "row": 10
+      },
+      "RIGHT"
+    ],
+    [
+      "end"
+    ],
+    [
+      "levelUp"
+    ],
+    [
+      "buy",
+      3
+    ],
+    [
+      "move",
+      "hand/9",
+      {
+        "area": "board",
+        "col": 6,
+        "row": 12
+      },
+      "RIGHT"
+    ],
+    [
+      "end"
+    ],
+    [
+      "levelUp"
+    ],
+    [
+      "end"
+    ],
+    [
+      "levelUp"
+    ],
+    [
+      "end"
+    ],
+    [
+      "buy",
+      0
+    ],
+    [
+      "move",
+      "hand/9",
+      {
+        "area": "board",
+        "col": 7,
+        "row": 11
+      },
+      "RIGHT"
+    ],
+    [
+      "buy",
+      3
+    ],
+    [
+      "move",
+      "hand/9",
+      {
+        "area": "board",
+        "col": 4,
+        "row": 10
+      },
+      "RIGHT"
+    ],
+    [
+      "buy",
+      1
+    ],
+    [
+      "move",
+      "hand/9",
+      {
+        "area": "board",
+        "col": 8,
+        "row": 10
+      },
+      "RIGHT"
+    ],
+    [
+      "end"
+    ],
+    [
+      "buy",
+      4
+    ],
+    [
+      "move",
+      "hand/9",
+      {
+        "area": "board",
+        "col": 5,
+        "row": 12
+      },
+      "RIGHT"
+    ],
+    [
+      "buy",
+      2
+    ],
+    [
+      "move",
+      "hand/9",
+      {
+        "area": "board",
+        "col": 7,
+        "row": 12
+      },
+      "RIGHT"
+    ],
+    [
+      "buy",
+      1
+    ],
+    [
+      "buy",
+      5
+    ],
+    [
+      "equip",
+      "temp/4",
+      "board/10,4"
+    ],
+    [
+      "end"
+    ],
+    [
+      "buy",
+      0
+    ],
+    [
+      "buy",
+      3
+    ],
+    [
+      "buy",
+      2
+    ],
+    [
+      "end"
+    ],
+    [
+      "buy",
+      2
+    ],
+    [
+      "buy",
+      4
+    ],
+    [
+      "end"
+    ],
+    [
+      "end"
+    ]
+  ]
+}

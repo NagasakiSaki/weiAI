@@ -1,0 +1,310 @@
+{
+  "binary": "9ae653684fe0ed8b3736fc18783bd251e08c30479f806b07275b5eb681ea8e14",
+  "settings": {},
+  "games": [
+    {
+      "seed": 1896973245,
+      "m65": {
+        "stage": "act3autochess_m10",
+        "win": 0,
+        "passed": 10,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "c008949849ae"
+      },
+      "m7": {
+        "stage": "act3autochess_m10",
+        "win": 0,
+        "passed": 10,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "c008949849ae"
+      }
+    },
+    {
+      "seed": 1829609985,
+      "m65": {
+        "stage": "act3autochess_m03",
+        "win": 0,
+        "passed": 6,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "be91a84e304b"
+      },
+      "m7": {
+        "stage": "act3autochess_m03",
+        "win": 0,
+        "passed": 6,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "be91a84e304b"
+      }
+    },
+    {
+      "seed": 1671562110,
+      "m65": {
+        "stage": "act3autochess_m11",
+        "win": 0,
+        "passed": 11,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "3225d068ecfa"
+      },
+      "m7": {
+        "stage": "act3autochess_m11",
+        "win": 0,
+        "passed": 11,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "3225d068ecfa"
+      }
+    },
+    {
+      "seed": 1794294895,
+      "m65": {
+        "stage": "act3autochess_m04",
+        "win": 0,
+        "passed": 10,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "5cd1c191c3f8"
+      },
+      "m7": {
+        "stage": "act3autochess_m04",
+        "win": 0,
+        "passed": 10,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "5cd1c191c3f8"
+      }
+    },
+    {
+      "seed": 1899264279,
+      "m65": {
+        "stage": "act3autochess_m05",
+        "win": 0,
+        "passed": 7,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "c5ff257393bf"
+      },
+      "m7": {
+        "stage": "act3autochess_m05",
+        "win": 0,
+        "passed": 7,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "c5ff257393bf"
+      }
+    },
+    {
+      "seed": 1879700098,
+      "m65": {
+        "stage": "act3autochess_m06",
+        "win": 0,
+        "passed": 8,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "483b84a2164e"
+      },
+      "m7": {
+        "stage": "act3autochess_m06",
+        "win": 0,
+        "passed": 8,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "483b84a2164e"
+      }
+    },
+    {
+      "seed": 1802649664,
+      "m65": {
+        "stage": "act3autochess_m03",
+        "win": 0,
+        "passed": 8,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "af03b61d3fe6"
+      },
+      "m7": {
+        "stage": "act3autochess_m03",
+        "win": 0,
+        "passed": 8,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "af03b61d3fe6"
+      }
+    },
+    {
+      "seed": 1720162983,
+      "m65": {
+        "stage": "act3autochess_m04",
+        "win": 0,
+        "passed": 7,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "326f61d3c6e5"
+      },
+      "m7": {
+        "stage": "act3autochess_m04",
+        "win": 0,
+        "passed": 7,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "326f61d3c6e5"
+      }
+    },
+    {
+      "seed": 1778518116,
+      "m65": {
+        "stage": "act3autochess_m11",
+        "win": 0,
+        "passed": 8,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "942325f08edf"
+      },
+      "m7": {
+        "stage": "act3autochess_m11",
+        "win": 0,
+        "passed": 8,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "942325f08edf"
+      }
+    },
+    {
+      "seed": 1650028229,
+      "m65": {
+        "stage": "act3autochess_m05",
+        "win": 0,
+        "passed": 8,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "9fc1c9337f26"
+      },
+      "m7": {
+        "stage": "act3autochess_m05",
+        "win": 0,
+        "passed": 8,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "9fc1c9337f26"
+      }
+    },
+    {
+      "seed": 1670265165,
+      "m65": {
+        "stage": "act3autochess_m10",
+        "win": 0,
+        "passed": 6,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "b1eb40d86379"
+      },
+      "m7": {
+        "stage": "act3autochess_m10",
+        "win": 0,
+        "passed": 6,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "b1eb40d86379"
+      }
+    },
+    {
+      "seed": 1756569722,
+      "m65": {
+        "stage": "act3autochess_m02",
+        "win": 0,
+        "passed": 6,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "cb17316f9a18"
+      },
+      "m7": {
+        "stage": "act3autochess_m02",
+        "win": 0,
+        "passed": 6,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "cb17316f9a18"
+      }
+    },
+    {
+      "seed": 1871685080,
+      "m65": {
+        "stage": "act3autochess_m02",
+        "win": 0,
+        "passed": 7,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "e6f290f28624"
+      },
+      "m7": {
+        "stage": "act3autochess_m02",
+        "win": 0,
+        "passed": 7,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "e6f290f28624"
+      }
+    },
+    {
+      "seed": 1642839889,
+      "m65": {
+        "stage": "act3autochess_m10",
+        "win": 0,
+        "passed": 10,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "77aeff146e8b"
+      },
+      "m7": {
+        "stage": "act3autochess_m10",
+        "win": 0,
+        "passed": 10,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "77aeff146e8b"
+      }
+    },
+    {
+      "seed": 1694281904,
+      "m65": {
+        "stage": "act3autochess_m04",
+        "win": 0,
+        "passed": 6,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "b47a7aebf4eb"
+      },
+      "m7": {
+        "stage": "act3autochess_m04",
+        "win": 0,
+        "passed": 6,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "b47a7aebf4eb"
+      }
+    },
+    {
+      "seed": 1761183047,
+      "m65": {
+        "stage": "act3autochess_m04",
+        "win": 0,
+        "passed": 5,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "7abe51697015"
+      },
+      "m7": {
+        "stage": "act3autochess_m04",
+        "win": 0,
+        "passed": 5,
+        "boss": "",
+        "fraction": 0,
+        "action_hash": "7abe51697015"
+      }
+    }
+  ]
+}

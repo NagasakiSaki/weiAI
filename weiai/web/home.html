@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>weiAI · 自主训练工作台</title>
+<link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/home.css">
+<script defer src="/home.js"></script>
+</head>
+<body>
+<header><div class="bar">
+<div class="brand"><svg width="36" height="34" viewBox="0 0 36 34" fill="currentColor"><path d="M1 5h7l7 15-4 8zM12 5h7l7 15-4 8zM24 5h10l-5 11z"/></svg>weiAI</div>
+<span class="space"></span>
+<span id="resPill" class="res-pill">资源检测中…</span>
+<a href="/advanced">高级工作台 ↗</a>
+<span id="online" class="online">连接中</span>
+</div></header>
+
+<main>
+<div class="eyebrow">STRONGHOLD PROTOCOL　/　SOLO 20　·　M8　/　SIMCORE</div>
+<h1>独立规程 20 <span>自主持续训练</span></h1>
+<p>只需选择训练目标、时长与资源强度，系统将自动调度并发、定位薄弱环节、反事实学习、独立验证并保存最佳策略。</p>
+<p id="engine" class="muted"></p>
+<div id="error" role="alert" hidden></div>
+
+<article class="setup-card">
+  <div class="row">
+    <div>
+      <h2 id="stage">准备训练</h2>
+      <div id="curriculumFocus" class="sub-badge">等待任务启动</div>
+    </div>
+    <strong id="counter"></strong>
+  </div>
+  <progress value="0" max="1"></progress>
+  <div id="steps">
+    <span>01　失败分析与反事实学习</span>
+    <span>02　候选筛选与复选</span>
+    <span>03　独立验证与质量监控</span>
+  </div>
+
+  <div class="simple-grid" id="simpleConfig">
+    <label>训练目标
+      <select id="goal">
+        <option value="winrate" selected>提升通关率（均衡演进）</option>
+        <option value="target_50">冲刺 50%+ 目标（自动停止）</option>
+        <option value="boss">攻克 Boss 与后期决战</option>
+        <option value="stability">专项修复当前薄弱环节</option>
+      </select>
+    </label>
+    <label>训练时长 / 规模
+      <select id="budget">
+        <option value="dur:30">无人值守 · 30 分钟</option>
+        <option value="dur:60" selected>无人值守 · 1 小时</option>
+        <option value="dur:120">无人值守 · 2 小时</option>
+        <option value="dur:240">无人值守 · 4 小时</option>
+        <option value="dur:480">无人值守 · 8 小时</option>
+        <option value="preset:quick:1">快速试跑（1 轮 · 18 局）</option>
+        <option value="preset:standard:3">标准训练（3 轮 · 624 局）</option>
+        <option value="preset:deep:6">深入训练（6 轮 · 2880 局）</option>
+        <option value="custom">自定义局数 / 轮数</option>
+      </select>
+    </label>
+    <label>资源使用强度
+      <select id="resourceMode">
+        <option value="low">低负载（办公静音 · 保留 4G 内存）</option>
+        <option value="balanced" selected>均衡（推荐 · 动态调度并发）</option>
+        <option value="high">高性能（全力搜索 · 最多 6 路）</option>
+        <option value="unattended">无人值守（自适应长期托管）</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="customRow" class="options" hidden>
+    <label>每轮规模 <select id="preset"><option value="quick">快速 · 18 局</option><option value="standard" selected>标准 · 208 局</option><option value="deep">深入 · 480 局</option></select></label>
+    <label>轮数 <input id="cycles" type="number" min="1" max="100" value="3"></label>
+    <label>最大局数（可选） <input id="maxGames" type="number" min="1" max="50000" placeholder="不限"></label>
+  </div>
+
+  <div class="row controls">
+    <div>
+      <strong id="plan"></strong>
+      <div id="hint"></div>
+    </div>
+    <div class="btn-group">
+      <button id="go" disabled>开始训练</button>
+      <button id="stopBtn" class="ghost" hidden>安全停止</button>
+      <button id="reportBtn" class="ghost" hidden>查看报告</button>
+      <button id="fresh" class="ghost" hidden>放弃续跑，新建任务</button>
+    </div>
+  </div>
+</article>
+
+<section class="kpi-grid">
+  <div class="kpi-card highlight">
+    <small>当前最佳通关率</small>
+    <b id="kpiBest">—</b>
+    <span id="kpiBestSub">等待首次独立验证</span>
+  </div>
+  <div class="kpi-card">
+    <small>本次训练提升</small>
+    <b id="kpiGain">—</b>
+    <span id="kpiDiag">有效性监控就绪</span>
+  </div>
+  <div class="kpi-card">
+    <small>已完成局数 / 剩余时间</small>
+    <b id="kpiProgress">0 局</b>
+    <span id="kpiEta">等待开始</span>
+  </div>
+  <div class="kpi-card">
+    <small>系统资源占用</small>
+    <b id="kpiRes">—</b>
+    <span id="kpiResSub">动态并发待命</span>
+  </div>
+</section>
+
+<div class="two-col">
+  <article>
+    <div class="row"><h2>学习效果趋势</h2><a id="link" href="/advanced">详细局内复盘 ↗</a></div>
+    <div id="trendPlot" class="trend-plot"><span class="muted">完成首轮独立验证后绘制通关率趋势</span></div>
+    <p id="finding">首轮完成后，这里会显示新旧策略配对胜负、统计检验与晋级结论。</p>
+    <div id="rounds"></div>
+    <div id="memory"></div>
+  </article>
+
+  <article>
+    <div class="row"><h2>失败归因与 AI 计划</h2><span id="qualityTag" class="tag">待评估</span></div>
+    <div id="failureBars" class="failure-bars"><span class="muted">暂无失败分析样本</span></div>
+    <div id="aiPlanBox" class="ai-box">
+      <strong>AI 下一步计划</strong>
+      <p id="aiPlanText">系统将在每轮验证后自动分析主要死因，动态调整下一轮反事实学习重点。</p>
+    </div>
+    <div class="models-box">
+      <div class="row"><strong>策略版本与回滚</strong><small id="modelActiveTag">当前：基础策略</small></div>
+      <div id="modelList" class="model-list"></div>
+    </div>
+  </article>
+</div>
+
+<details class="agent"><summary>Agent 与自动化接口（离线可用 · OpenAPI）</summary>
+<p>在项目目录打开 PowerShell，执行下方命令即可无人值守训练。无需任何云端密钥或外部大模型。</p>
+<code>.\dist\weiAI-Web.exe train --duration 120 --resource-mode unattended --wait</code>
+<p>本机 HTTP 接口 <code id="endpoint"></code> 与 OpenAPI 文档 <a id="openapiLink" href="/api/v1/openapi.json" target="_blank">/api/v1/openapi.json</a> 支持启动、暂停、继续、安全停止、修改预算、查询失败原因与模型回滚。凭据位于同目录 .token 文件中。</p>
+</details>
+</main>
+
+<dialog id="reportDialog">
+  <div class="head"><h2>训练分析报告</h2><span class="space"></span><a id="downloadMd" download="weiAI-report.md">下载 Markdown ↓</a><button id="closeReport">关闭</button></div>
+  <pre id="reportBody"></pre>
+</dialog>
+</body>
+</html>
