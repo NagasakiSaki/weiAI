@@ -1,4 +1,4 @@
-"""Solo 20 preparation planner. Inputs: public board geometry, seat view and static tables."""
+"""Solo preparation planner. Inputs: public board geometry, seat view and static tables."""
 from collections import Counter
 from functools import lru_cache
 from itertools import combinations
@@ -7,7 +7,7 @@ import json
 from agents.heuristic_v2 import HeuristicV2, _coverage
 from agents.heuristic import HeuristicConfig
 
-MODE = "mode_single_20"
+from simulator.runtime import SOLO_MODE as MODE
 decode = lru_cache(maxsize=65536)(json.loads)
 
 
@@ -86,7 +86,8 @@ class Roster:
     strategy = False
     def __init__(self, catalog, tables, stage):
         self.catalog = catalog
-        self.base = HeuristicV2(catalog, MODE, HeuristicConfig())
+        self.mode = tables.get("soloMode", MODE)
+        self.base = HeuristicV2(catalog, self.mode, HeuristicConfig())
         self.units = catalog.units
         self.economy = tables["config"]["economy"]
         self.items = tables["items"]
@@ -135,7 +136,7 @@ class Roster:
         end = view.actions.index('["end"]')
         if self.steps > 38:
             return end
-        boss = self.round >= self.catalog.boss_rounds[MODE]
+        boss = self.round >= self.catalog.boss_rounds[self.mode]
         board = {"board/"+k: p for k, p in s["board"].items() if p}
         inventory = {f"{zone}/{i}": p for zone in ("hand", "temp")
                      for i, p in enumerate(s[zone]) if p}

@@ -1,4 +1,4 @@
-"""Trusted solo-20 evaluator. Never pass a match snapshot, seed or wave ledger to a policy."""
+"""Trusted solo evaluator. Never pass a match snapshot, seed or wave ledger to a policy."""
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import json
 from pathlib import Path
@@ -53,12 +53,14 @@ def capture_wave(match, rules):
 
 
 class Arena:
-    def __init__(self, sim):
-        self.env = SoloEnv(sim, MODE)
+    def __init__(self, sim, mode=MODE):
+        self.mode = mode
+        self.env = SoloEnv(sim, mode)
         self.catalog = SeasonCatalog.load(sim.data)
         self.tables = {k: json.loads((sim.data/"season"/(k+".json")).read_bytes())
                        for k in ("config", "stages", "items", "chess", "bosses", "enemies", "waves", "bonds")}
-        self.rules = self.tables["config"]["modes"][MODE]
+        self.tables["soloMode"] = mode
+        self.rules = self.tables["config"]["modes"][mode]
 
     def policy(self, stage, optimized):
         if optimized == "future":
@@ -68,7 +70,7 @@ class Arena:
         if isinstance(optimized, str):
             return Operations(self.catalog, self.tables, stage, optimized)
         return (Roster(self.catalog, self.tables, stage) if optimized else
-                HeuristicV2(self.catalog, MODE, HeuristicConfig()))
+                HeuristicV2(self.catalog, self.mode, HeuristicConfig()))
 
     def boss_control(self, stage, optimized, route_only=False):
         """Counterfactual only. The live policy never receives this branch or its score."""
@@ -105,7 +107,7 @@ class Arena:
         env.reset(seed)
         try:
             match = env._current().state["match"]
-            if match["version"] != GAME_VERSION or match["modeId"] != MODE or not match["isSolo"]:
+            if match["version"] != GAME_VERSION or match["modeId"] != self.mode or not match["isSolo"]:
                 raise ValueError("规程或版本不符")
             stage = match["stageId"]
             agent = factory(stage) if factory else self.policy(stage, optimized)
@@ -166,7 +168,7 @@ class Arena:
                     result = env.terminal_metrics()
                     if result["simErrors"] or not rounds:
                         raise ValueError(f"战斗异常 {seed}")
-                    return dict(seed=seed, mode=MODE, version=GAME_VERSION, digest=CORE_SHA256,
+                    return dict(seed=seed, mode=self.mode, version=GAME_VERSION, digest=CORE_SHA256,
                                 policy=optimized if isinstance(optimized, str) else ("roster" if optimized else "v2"), stage=stage,
                                 search=getattr(agent,"log",[]), elapsed=perf_counter()-start, rounds=rounds, result=result,
                                 stats=env._current().state["players"][0]["stats"])

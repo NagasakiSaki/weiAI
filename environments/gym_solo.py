@@ -1,4 +1,5 @@
 """Gymnasium solo adapter. Mask indices refer to the current visible action menu."""
+from simulator.runtime import SOLO_MODE
 import json
 import operator
 import string
@@ -13,7 +14,7 @@ from .match import ACTION_CAPACITY, SoloEnv
 class SoloGymEnv(gym.Env):
     metadata = {"render_modes": []}
 
-    def __init__(self, mode: str = "mode_single_20", *, simulator=None) -> None:
+    def __init__(self, mode: str = SOLO_MODE, *, simulator=None) -> None:
         super().__init__()
         self._sim = simulator if simulator is not None else ProtocolSimulator()
         self._match = SoloEnv(self._sim, mode)

@@ -1,6 +1,7 @@
 """Turn-based PvE environments. Give policies a PlayerView, never the coordinator."""
 from __future__ import annotations
 
+from simulator.runtime import SOLO_MODE
 import json
 from functools import lru_cache
 from collections.abc import Callable, Sequence
@@ -233,7 +234,7 @@ class MatchEnv:
 
 
 class SoloEnv(MatchEnv):
-    def __init__(self, sim: ProtocolSimulator, mode: str = "mode_single_20") -> None:
+    def __init__(self, sim: ProtocolSimulator, mode: str = SOLO_MODE) -> None:
         if not isinstance(mode, str) or not mode.startswith("mode_single_"):
             raise ValueError("expected a solo mode")
         super().__init__(sim, mode, 1)

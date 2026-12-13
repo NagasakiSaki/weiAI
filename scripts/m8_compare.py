@@ -9,16 +9,16 @@ from pathlib import Path
 from scripts.future_eval import panel
 from scripts import eval_m7
 from simulator import ProtocolSimulator
-from simulator.runtime import DEFAULT_DATA, file_sha256
+from simulator.runtime import SOLO_DIFFICULTY, solo_mode, DEFAULT_DATA, file_sha256
 from weiai.solo import Arena
 from weiai.future import research_binary
 
 
-def init(binary):
+def init(binary,mode):
     sim = ProtocolSimulator(binary=binary, data=DEFAULT_DATA)
     sim.start()
     Finalize(None, sim.shutdown, exitpriority=10)
-    eval_m7._arena = Arena(sim)
+    eval_m7._arena = Arena(sim,mode)
     eval_m7._model = None
 
 
@@ -28,12 +28,13 @@ def main():
     parser.add_argument("--binary", type=Path, default=research_binary())
     parser.add_argument("--workers", type=int, choices=range(1,7), default=3)
     parser.add_argument("--count", type=int, choices=range(1,1025), default=16, metavar="N")
+    parser.add_argument("--difficulty", type=int, choices=range(1,21), default=SOLO_DIFFICULTY)
     args = parser.parse_args()
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    data = dict(binary=file_sha256(args.binary),
+    data = dict(mode=solo_mode(args.difficulty), binary=file_sha256(args.binary),
                 settings={k:os.environ[k] for k in ("SIMCORE_SOLO_SCALE","SIMCORE_COMBAT_TIME_SCALE")
                           if k in os.environ}, games=[])
-    with ProcessPoolExecutor(args.workers, initializer=init, initargs=(args.binary,)) as pool:
+    with ProcessPoolExecutor(args.workers, initializer=init, initargs=(args.binary, data["mode"])) as pool:
         for pair in pool.map(eval_m7._eval_pair, panel()[:args.count]):
             item = {"seed":pair["seed"]}
             for policy in ("m65","m7"):

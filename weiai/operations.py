@@ -1,6 +1,6 @@
-"""Solo 20 only. Project visible choices, then replan after each legal action."""
+"""Solo preparation. Project visible choices, then replan after each legal action."""
 from collections import Counter
-from .roster import Roster, MODE, decode, _coverage
+from .roster import Roster, decode, _coverage
 
 # target core, opening command, minimum turn for levels 2..6
 LINES = {
@@ -87,7 +87,7 @@ class Operations(Roster):
         self.layers = {k: v.get("layers", 0) for k, v in player["bonds"].items()}
         if m["round"] >= 14 and m["round"] != self.round:
             key = m["hiddenBossId" if m["round"] == 15 else "bossId"]
-            template = self.tables["config"]["modes"][MODE]["rounds"][str(m["round"])]["bossTemplates"][key]
+            template = self.tables["config"]["modes"][self.mode]["rounds"][str(m["round"])]["bossTemplates"][key]
             self.target = boss_tiles(self.tables["waves"][template])
             self.fit.cache_clear()
 

@@ -14,6 +14,7 @@ from time import perf_counter
 from scripts.future_eval import panel
 from scripts.research import summarize
 from simulator import ProtocolSimulator
+from simulator.runtime import solo_mode, SOLO_DIFFICULTY
 from weiai.analyzer import classify_failure, extract_telemetry, summarize_failures
 from weiai.curriculum import learned_policy
 from weiai.future import Future, research_binary
@@ -21,13 +22,13 @@ from weiai.quality import compute_behavior_divergence, mcnemar_exact, wilson_int
 from weiai.solo import Arena
 
 
-def _init_eval(model_payload):
+def _init_eval(model_payload, difficulty=SOLO_DIFFICULTY):
     global _arena, _model
     _model = model_payload
     sim = ProtocolSimulator(binary=research_binary())
     sim.start()
     Finalize(None, sim.shutdown, exitpriority=10)
-    _arena = Arena(sim)
+    _arena = Arena(sim,solo_mode(difficulty))
 
 
 def _eval_pair(seed: int) -> dict:
@@ -62,14 +63,14 @@ def _eval_pair(seed: int) -> dict:
         json.dumps([[w["round"], w["actions"]] for w in g_m7["rounds"]], separators=(",", ":")).encode()
     ).hexdigest()[:12]
 
-    return {"seed": seed, "m65": r_base, "m7": r_m7}
+    return {"mode": _arena.mode, "seed": seed, "m65": r_base, "m7": r_m7}
 
 
-def load_active_model(db_path: Path) -> dict | None:
+def load_active_model(db_path: Path, difficulty=SOLO_DIFFICULTY) -> dict | None:
     if not db_path.is_file():
         return None
     from weiai.lab import Lab
-    lab = Lab(db_path)
+    lab = Lab(db_path,difficulty)
     try:
         return lab.active_model() or lab.best_model()
     finally:
@@ -119,14 +120,17 @@ def summarize_paired(pairs: list[dict], elapsed: float) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", type=Path, default=Path("runs/m7-train/lab.sqlite"))
+    parser.add_argument("--db", type=Path)
+    parser.add_argument("--difficulty", type=int, choices=range(1,21), default=SOLO_DIFFICULTY)
     parser.add_argument("--count", type=int, default=1024)
     parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--out", type=Path, default=Path("reports/M7-paired-1024"))
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
 
     seeds = panel()[: args.count]
-    model = load_active_model(args.db)
+    mode = solo_mode(args.difficulty)
+    args.out = args.out or Path(f"reports/M81-solo{args.difficulty}-paired")
+    model = load_active_model(args.db,args.difficulty) if args.db else None
     print(f"Loaded model: {model['id'] if model else 'default M7 AdaptiveFuture'} | evaluating {len(seeds)} frozen seeds with {args.workers} workers", flush=True)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -136,12 +140,14 @@ def main():
         for line in journal.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 rec = json.loads(line)
+                if rec.get("mode") != mode:
+                    raise ValueError("incompatible evaluation journal")
                 done[int(rec["seed"])] = rec
 
     todo = [s for s in seeds if s not in done]
     t0 = perf_counter()
     if todo:
-        with ProcessPoolExecutor(args.workers, initializer=_init_eval, initargs=(model,)) as pool, journal.open("a", encoding="utf-8") as log:
+        with ProcessPoolExecutor(args.workers, initializer=_init_eval, initargs=(model,args.difficulty)) as pool, journal.open("a", encoding="utf-8") as log:
             for rec in pool.map(_eval_pair, todo):
                 done[rec["seed"]] = rec
                 print(json.dumps(rec, ensure_ascii=False), file=log, flush=True)
@@ -153,6 +159,7 @@ def main():
     ordered = [done[s] for s in seeds]
     summary = summarize_paired(ordered, perf_counter() - t0)
     summary["modelId"] = model["id"] if model else None
+    summary["mode"] = mode
     summary["count"] = len(ordered)
 
     args.out.with_suffix(".json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")

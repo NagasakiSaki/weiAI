@@ -1,4 +1,4 @@
-"""Run current-version paired solo 20 matches and save a per-wave ledger."""
+"""Run current-version paired solo 13 matches and save a per-wave ledger."""
 import argparse
 import json
 from pathlib import Path
@@ -12,7 +12,7 @@ def main():
     parser.add_argument("--start", type=int, default=21)
     parser.add_argument("--count", type=int, default=16)
     parser.add_argument("--workers", type=int, default=worker_limit())
-    parser.add_argument("--output", type=Path, default=Path("runs/solo20.jsonl"))
+    parser.add_argument("--output", type=Path, default=Path("runs/solo13.jsonl"))
     args = parser.parse_args()
     start = perf_counter()
     rows = paired(range(args.start, args.start + args.count), args.workers)

@@ -6,8 +6,10 @@ impl Session {
         let mut fork = self.clone_for_trial(Some(seed));
         let m = &mut fork.flow.game;
         let r = m.state.round;
-        if m.state.mode_id != "mode_single_20" || !(1..=14).contains(&r) || !m.state.is_prep() {
-            return Err("solo 20 preparation required".into());
+        let difficulty = m.state.mode_id.strip_prefix("mode_single_")
+            .and_then(|s| s.parse::<u8>().ok());
+        if !matches!(difficulty, Some(1..=20)) || !(1..=14).contains(&r) || !m.state.is_prep() {
+            return Err("solo 1-20 preparation required".into());
         }
         // Use a marginal over unobserved enemy schedules. No original picks or future IDs.
         let mut setup = setup_match_waves(&m.gd,&mut m.rng.setup);

@@ -1,4 +1,4 @@
-"""Audit paired solo-20 strategy runs, including the separate boss preparation forks."""
+"""Audit paired solo-13 strategy runs, including the separate boss preparation forks."""
 import argparse
 import csv
 import json

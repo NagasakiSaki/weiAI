@@ -17,7 +17,7 @@ from typing import Any
 
 from scripts.research import evaluate_one
 from simulator import ProtocolSimulator
-from simulator.runtime import GAME_VERSION
+from simulator.runtime import GAME_VERSION, SOLO_DIFFICULTY, solo_mode
 from .engine import identity, bind_database
 from . import autotrain as auto
 from .advisor import offline_recommendations
@@ -101,7 +101,7 @@ def stages(c, parent, results):
     yield "验收", {best: finalists[best], c["control"]: STYLES.get(c["control"])}, test
 
 
-def init_worker(research=False):
+def init_worker(research=False, difficulty=SOLO_DIFFICULTY):
     global arena
     binary, data = paths()
     if research:
@@ -109,7 +109,7 @@ def init_worker(research=False):
     sim = ProtocolSimulator(binary=binary, data=data)
     sim.start()
     Finalize(None, sim.shutdown, exitpriority=10)
-    arena = Arena(sim)
+    arena = Arena(sim, solo_mode(difficulty))
 
 
 def play(seed, name, style):
@@ -121,7 +121,8 @@ def play(seed, name, style):
 
 
 class Lab:
-    def __init__(self, file):
+    def __init__(self, file, difficulty=SOLO_DIFFICULTY):
+        self.difficulty = difficulty
         file = Path(file)
         file.parent.mkdir(parents=True, exist_ok=True)
         self.db_path = file
@@ -132,7 +133,7 @@ class Lab:
         self.scheduler: ResourceScheduler | None = None
         self.active_pool: DynamicWorkerPool | None = None
         binary, data = paths()
-        self.engine = identity(binary, research_binary(), data)
+        self.engine = identity(binary, research_binary(), data, self.difficulty)
         self.db = sqlite3.connect(file, check_same_thread=False)
         try:
             bind_database(self.db, self.engine)
@@ -286,7 +287,7 @@ class Lab:
             "parentId": parent_id,
             "jobId": job_id,
             "version": GAME_VERSION,
-            "digest": self.engine["digest"],
+            "difficulty": self.difficulty, "digest": self.engine["digest"],
             "bestRate": round(win_rate, 2),
             "wilsonCI": [round(float(wilson_ci[0]), 2), round(float(wilson_ci[1]), 2)],
             "pairs": int(pairs),
@@ -395,7 +396,7 @@ class Lab:
                 raise ValueError("已有任务运行，请先暂停")
             if action in ("start","resume"):
                 binary, data = paths()
-                if identity(binary, research_binary(), data) != self.engine:
+                if identity(binary, research_binary(), data, self.difficulty) != self.engine:
                     raise ValueError("引擎或配置已变化，请重启并使用匹配的训练库")
             if action == "start":
                 snap = self.monitor.snapshot()
@@ -423,7 +424,7 @@ class Lab:
                     raise ValueError("找不到起始策略")
                 key = secrets.token_hex(6)
                 j = dict(id=key, state="new", config=config, parent=parent, created=int(time.time()),
-                         digest=self.engine["digest"], version=GAME_VERSION, total=total, done=0,
+                         difficulty=self.difficulty, digest=self.engine["digest"], version=GAME_VERSION, total=total, done=0,
                          stage="准备", styles={}, elapsed=0)
                 if automatic:
                     active_mod = self.active_model()
@@ -567,7 +568,7 @@ class Lab:
                 batches = plan(c, results) if research else stages(c, Style(**j["parent"]), results)
 
             use_dynamic = (ProcessPoolExecutor is _REAL_PROCESS_POOL) and c.get("mode") == "auto"
-            setup_args = (True,) if research else ()
+            setup_args = (research, self.difficulty)
             budget_stop = None
             completed_all_batches = False
 
@@ -637,7 +638,7 @@ class Lab:
                     pool.close()
                     self.active_pool = None
             else:
-                setup = dict(initargs=setup_args) if research else {}
+                setup = dict(initargs=setup_args) if research or self.difficulty != SOLO_DIFFICULTY else {}
                 with ProcessPoolExecutor(min(c["workers"], j["total"]), initializer=init_worker, **setup) as pool:
                     for label, group, seeds in batches:
                         budget_stop = self._check_budget_reached(j)
@@ -744,7 +745,7 @@ class Lab:
                                            if x["config"].get("mode") == "auto"), None)
             j = self.jobs.get(key)
             if not j:
-                out = dict(id=None, state="idle", active=None, resources=self.system_status())
+                out = dict(id=None, difficulty=self.difficulty, state="idle", active=None, resources=self.system_status())
                 if active_mod:
                     out["activeModel"] = {k: active_mod[k] for k in ("id", "bestRate", "wilsonCI", "pairs", "created")}
                 return out
@@ -782,7 +783,7 @@ class Lab:
             )
             out = {k: j.get(k) for k in ("id", "state", "source", "stage", "done", "total", "version", "digest", "error", "stopReason")}
             out.update(
-                mode=c.get("mode", "evolution"),
+                mode=c.get("mode", "evolution"), difficulty=self.difficulty,
                 active=self.active,
                 preset=c.get("preset"),
                 goal=c.get("goal", "winrate"),
@@ -899,6 +900,7 @@ class Lab:
                 "state": st.get("state"),
                 "goal": st.get("goalLabel"),
                 "version": st.get("version"),
+                "difficulty": self.difficulty,
                 "engine": self.engine,
                 "done": st.get("done"),
                 "total": st.get("total"),
@@ -919,7 +921,7 @@ class Lab:
                 f"# weiAI 训练报告 · {payload['jobId'] or '未命名'}",
                 "",
                 f"- **状态**: {payload['state']} ({payload['stopReason'] or '进行中'})",
-                f"- 引擎 `{self.engine['release']}` · {self.engine['profile']} · `{self.engine['digest']}`",
+                f"- 独立规程 {self.engine['difficulty']} · 引擎 `{self.engine['release']}` · {self.engine['profile']} · `{self.engine['digest']}`",
                 f"- 未加载可选表 {', '.join(self.engine['missing']) or '无'}",
                 f"- **目标**: {payload['goal']} · **版本**: `{payload['version']}`",
                 f"- **进度**: {payload['done']} / {payload['total']} 局 · **耗时**: {payload['elapsedSeconds']} 秒",
@@ -954,7 +956,7 @@ class Lab:
             j = self.jobs.get(key)
             history = [{k: v for k, v in x.items() if k in ("id", "created", "state", "done", "total", "stage", "best")}
                        for x in self.jobs.values()]
-            out = dict(active=self.active, history=history)
+            out = dict(active=self.active, history=history, difficulty=self.difficulty)
             if j:
                 label = stage or j["stage"]
                 labels = [r[0] for r in self.db.execute(

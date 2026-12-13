@@ -1,4 +1,5 @@
 """Run paired-seed baselines on CPU and optionally export seat-scoped training data."""
+from simulator.runtime import SOLO_MODE
 import argparse
 from contextlib import ExitStack
 from dataclasses import asdict, replace
@@ -99,7 +100,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, fromfile_prefix_chars="@")
     parser.add_argument("--output", required=True, type=Path, help="new experiment directory")
     parser.add_argument("--mode", choices=("both", "solo", "coop"), default="both")
-    parser.add_argument("--solo-mode", default="mode_single_20")
+    parser.add_argument("--solo-mode", default=SOLO_MODE)
     parser.add_argument("--coop-mode", default="mode_multi_normal")
     parser.add_argument("--policy", choices=POLICY_KINDS, action="append", dest="policies")
     parser.add_argument("--seeds", nargs="+", type=int, required=True)

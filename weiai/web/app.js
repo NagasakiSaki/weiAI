@@ -46,7 +46,7 @@ async function task(action){
   $("start").disabled=$("toggle").disabled=true;
   try{
     const r=await api("task",{method:"POST",headers:{"Content-Type":"application/json","X-Lab":info.token},
-      body:JSON.stringify({action,id:selected,config:config()})});
+      body:JSON.stringify({difficulty:info.engine.difficulty,action,id:selected,config:config()})});
     selected=r.id;phase="";
     if(action==="start"){
       if($("mode").value!=="replay")randomize();
@@ -96,7 +96,7 @@ function render(d){
   $("toggle").hidden=ref||j.state==="done";
   $("toggle").disabled=busy||j?.state==="pausing"||!!(d.active&&d.active!==j?.id);
   $("toggle").textContent=j?.state==="running"?"暂停训练":"继续训练";
-  $("name").textContent=ref?(current?"M6.5 历史验收 · 引擎 v0.2.0":"M6 历史验收"):"任务 "+j.id.slice(0,6);
+  $("name").textContent=ref?(current?"规程 20 · M6.5 历史验收 · 引擎 v0.2.0":"规程 20 · M6 历史验收"):"任务 "+j.id.slice(0,6);
   $("status").textContent=ref?"参考数据":states[j.state];
   $("phase").hidden=ref;
   if(j)options($("phase"),[["","跟随进度"],...d.labels.map(x=>[x,x])],phase);
@@ -153,20 +153,22 @@ function render(d){
     base.dataset.list=done.map(r=>r.id).join();
     base.value=v;
   }
-  const latest=info.evaluation?.length?'<tr><td>M6.5</td><td>历史参考 · v0.2.0</td><td>配对验收</td><td>'+info.evaluation.reduce((n,r)=>n+r.games,0)+'</td><td>参考数据</td><td><button data-run="evaluation">查看</button></td></tr>':"";
+  const latest=info.evaluation?.length?'<tr><td>M6.5</td><td>规程 20 · v0.2.0</td><td>配对验收</td><td>'+info.evaluation.reduce((n,r)=>n+r.games,0)+'</td><td>参考数据</td><td><button data-run="evaluation">查看</button></td></tr>':"";
   $("history").innerHTML=latest+d.history.map(r=>'<tr><td>'+r.id.slice(0,6)+'</td><td>'+stamp(r.created)+'</td><td>'+r.stage+'</td><td>'+r.done+" / "+r.total+'</td><td>'+states[r.state]+'</td><td><button data-run="'+r.id+'">查看</button></td></tr>').join("")+
-    '<tr><td>M6</td><td>历史实验</td><td>配对验收</td><td>'+info.reference.reduce((n,r)=>n+r.games,0)+'</td><td>参考数据</td><td><button data-run="reference">查看</button></td></tr>';
+    '<tr><td>M6</td><td>规程 20 · 历史实验</td><td>配对验收</td><td>'+info.reference.reduce((n,r)=>n+r.games,0)+'</td><td>参考数据</td><td><button data-run="reference">查看</button></td></tr>';
 }
 async function refresh(){
   const id=++ticket;
   try{
     if(!info){
       info=await api("info");
+      $("difficulty").textContent=info.engine.difficulty;
       $("cpu").textContent=info.cpu+" 逻辑处理器　/　Rust 引擎";
       if(!$("workers").value)$("workers").value=info.workers;
     }
     const d=await api("state?"+new URLSearchParams({id:selected,stage:phase}));
     if(id!==ticket)return;
+    if(d.difficulty!==info.engine.difficulty){location.replace("/advanced");return}
     if(!selected&&d.job)selected=d.job.id;
     if($("online").className==="online off")message("");
     $("online").textContent="本地在线";$("online").className="online";
@@ -214,7 +216,7 @@ function setMode(){
   $("explain").textContent=replay?
     "按补核理财重走原局。轮次填 0 时从末轮回退，步数填 0 时自动选商店决策。":
     m==="paired"?"同种子对照补核理财。遇险时比较调位、换人，并在后期低血时推演两轮运营。建议先用 2 个未来试跑。":
-    "从 M6 历史局面采样，学习不同生命和轮次下的操作偏好，再用新种子配对验证。每个情景都会重复战斗。";
+    "沿用 M6 历史种子，在当前难度重跑，学习不同生命和轮次下的操作偏好，再用新种子配对验证。每个情景都会重复战斗。";
   estimate();
 }
 let detailKey="";

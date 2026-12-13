@@ -95,7 +95,7 @@ def detail(game, wave, tables):
 class SoloDialog(QDialog):
     def __init__(self, parent):
         super().__init__(parent)
-        self.setWindowTitle("独立规程 20 · 整局复盘")
+        self.setWindowTitle("独立规程 13 · 整局复盘")
         self.resize(850, 710)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel("固定国服 2.8.01 · 从开局按种子生成商店、地图与敌情。此模式独立于手动单波编辑器。"))

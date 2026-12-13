@@ -1,17 +1,17 @@
-"""Identity of the local solo-20 runtime, including optional rules and compiled patches."""
+"""Identity of the local solo runtime, including optional rules and compiled patches."""
 import hashlib
 import json
 import os
 from pathlib import Path
 
-from simulator.runtime import (COMMIT, CORE_SHA256, GAME_VERSION, OPTIONAL_TABLES,
+from simulator.runtime import (solo_mode, SOLO_DIFFICULTY, COMMIT, CORE_SHA256, GAME_VERSION, OPTIONAL_TABLES,
                                RELEASE, file_sha256, verify_core)
 
 SETTINGS = ("BOX_JITTER", "BOX_PROFILE", "COMBAT_TIME_SCALE", "DEFAULT_CULTIVATE",
             "DEFAULT_POTENTIAL", "SOLO_SCALE", "SOLO_SCALE_SHIFT")
 
 
-def identity(binary: Path, research: Path, data: Path):
+def identity(binary: Path, research: Path, data: Path, difficulty=SOLO_DIFFICULTY):
     verify_core(data)
     tables = {}
     for name in OPTIONAL_TABLES:
@@ -29,7 +29,7 @@ def identity(binary: Path, research: Path, data: Path):
             else:
                 settings[key] = hashlib.sha256(value.encode()).hexdigest()
     profile = "shipped" if os.environ.get("SIMCORE_SOLO_SCALE")=="shipped" else "fitted"
-    record = dict(profile=profile, release=RELEASE, commit=COMMIT, game=GAME_VERSION, core=CORE_SHA256,
+    record = dict(mode=solo_mode(difficulty), difficulty=difficulty, profile=profile, release=RELEASE, commit=COMMIT, game=GAME_VERSION, core=CORE_SHA256,
                   binary=file_sha256(binary), research=file_sha256(research) if research.is_file() else None,
                   tables=tables, settings=settings)
     digest = hashlib.sha256(json.dumps(record, sort_keys=True).encode()).hexdigest()

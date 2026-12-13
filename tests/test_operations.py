@@ -34,10 +34,13 @@ class OperationsTests(unittest.TestCase):
     def test_boss_damage_v022(self):
         old,new = paired([40],workers=1,desktop=True,line="hammer")
         self.assertEqual(old["policy"],"roster")
-        self.assertFalse(new["result"]["victory"])
-        final = new["rounds"][-1]
+        self.assertEqual(new["mode"], "mode_single_13")
+        self.assertTrue(new["result"]["victory"])
+        final = next(w for w in new["rounds"] if w["round"]==14)
         self.assertEqual(final["boss"], "boss_4")
-        self.assertAlmostEqual(final["pool"]["hp"], 2338937.93, places=1)
-        self.assertGreater(final["stats"]["bossDamage"],final["control"]["damage"])
+        self.assertEqual(final["pool"]["maxHp"], 2359800)
+        self.assertEqual(final["pool"]["hp"], 0)
+        self.assertAlmostEqual(final["stats"]["bossDamage"],2359800,places=4)
+        self.assertAlmostEqual(final["control"]["damage"],2359800,places=4)
         self.assertEqual(final["control"]["policy"],"roster")
         self.assertTrue(final["operation"]["target"])

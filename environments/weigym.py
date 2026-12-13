@@ -1,10 +1,11 @@
-"""Solo-20 research environment. Only pass observations and masks to policies."""
+"""Solo research environment. Only pass observations and masks to policies."""
 import json
 import operator
 from contextlib import contextmanager
 from copy import copy
 
 from simulator import ProtocolSimulator
+from simulator.runtime import SOLO_DIFFICULTY, solo_mode
 from weiai.future import research_binary
 from weiai.solo import paths
 from .gym_solo import SoloGymEnv
@@ -13,9 +14,9 @@ from .gym_solo import SoloGymEnv
 class WeiGym(SoloGymEnv):
     """Gymnasium interface plus resampled preparation forks and paired tactical probes."""
 
-    def __init__(self):
+    def __init__(self, difficulty=SOLO_DIFFICULTY):
         data = paths()[1]
-        super().__init__(simulator=ProtocolSimulator(binary=research_binary(), data=data))
+        super().__init__(mode=solo_mode(difficulty), simulator=ProtocolSimulator(binary=research_binary(), data=data))
         self._match.economy_actions = True
         self._units = frozenset(json.loads((data / "season/chess.json").read_bytes()))
         self._seen = set()

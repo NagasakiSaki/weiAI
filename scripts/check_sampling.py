@@ -1,4 +1,5 @@
 """Check setup marginals on independent seeds and compare two distinct hidden parents."""
+from simulator.runtime import SOLO_MODE
 from collections import Counter
 from pathlib import Path
 import json
@@ -50,7 +51,7 @@ def audit(n):
         e.drop()
     with ProtocolSimulator(binary=DEFAULT_BINARY) as sim:
         for seed in worlds(254,n):
-            original = sim.reset("mode_single_20",seed,1)
+            original = sim.reset(SOLO_MODE,seed,1)
             raw[original.state["match"]["bossId"]]+=1
     keys = raw.keys()|sampled.keys()
     return dict(count=n,original=raw,scenario=sampled,weights=weights,

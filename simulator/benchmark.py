@@ -1,5 +1,6 @@
 """Measure complete matches through the Python client on fixed seeds."""
 
+from simulator.runtime import SOLO_MODE
 import argparse
 import json
 import logging
@@ -65,7 +66,7 @@ def main() -> None:
     start = perf_counter()
     with ProtocolSimulator(args.binary, args.data) as sim:
         startup = perf_counter() - start
-        rows = [measure(sim, "mode_single_20", 1, args.games, args.seed),
+        rows = [measure(sim, SOLO_MODE, 1, args.games, args.seed),
                 measure(sim, 2, 4, args.games, args.seed)]
         seat_rows = []
         for env, seats in ((SoloEnv(sim), 1), (CoopEnv(sim), 4)):
@@ -88,7 +89,7 @@ def main() -> None:
                 wins += int(env.observe(0).victory)
                 env.drop()
             seconds = perf_counter() - begin
-            seat_rows.append({"mode": "mode_single_20" if seats == 1 else "mode_multi_normal",
+            seat_rows.append({"mode": SOLO_MODE if seats == 1 else "mode_multi_normal",
                               "seats": seats, "games": args.games, "firstSeed": args.seed,
                               "steps": steps, "wins": wins, "seconds": seconds,
                               "stepsPerSecond": steps / seconds, "gamesPerSecond": args.games / seconds})

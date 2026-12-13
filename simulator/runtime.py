@@ -4,6 +4,15 @@ import os
 import hashlib
 from pathlib import Path
 
+SOLO_DIFFICULTY = 13
+def solo_mode(difficulty):
+    if type(difficulty) is not int or not 1 <= difficulty <= 20:
+        raise ValueError("独立规程难度应为 1–20 的整数")
+    return f"mode_single_{difficulty}"
+
+
+SOLO_MODE = solo_mode(SOLO_DIFFICULTY)
+
 UPSTREAM = "https://github.com/134820134820/Arknights-Stronghold-Rust"
 RELEASE = "v0.2.2"
 DATA_RELEASE = "v0.2.0"

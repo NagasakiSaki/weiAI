@@ -205,7 +205,7 @@ class Workbench(QMainWindow):
         self.identity = label("", "muted")
         title.addWidget(self.identity)
         title.addStretch()
-        self.solo = button("独立规程 20 · 整局复盘", self.show_solo, "save")
+        self.solo = button("独立规程 13 · 整局复盘", self.show_solo, "save")
         title.addWidget(self.solo)
         title.addWidget(button("载入示例", self.reset_example))
         title.addWidget(button("清空阵容与商店", self.clear_units))

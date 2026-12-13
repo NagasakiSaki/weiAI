@@ -7,10 +7,10 @@ def build_openapi_spec(host: str = "127.0.0.1:8765") -> dict:
         "openapi": "3.1.0",
         "info": {
             "title": "weiAI Autonomous Training & Decision API",
-            "version": "7.0.0",
+            "version": "8.1.0",
             "description": (
                 "本机训练工作台 HTTP v1 接口。所有 /api/v1/* 请求需携带 "
-                "Authorization: Bearer <token>（从 runs/webui/lab.token 读取）且仅限本机回环访问。"
+                "Authorization: Bearer <token>（从 runs/webui/lab-m81-fitted.token 读取）且仅限本机回环访问。"
             ),
         },
         "servers": [{"url": f"http://{host}"}],
@@ -22,6 +22,7 @@ def build_openapi_spec(host: str = "127.0.0.1:8765") -> dict:
                 "CreateJobRequest": {
                     "type": "object",
                     "properties": {
+                        "difficulty": {"type":"integer","minimum":1,"maximum":20,"description":"独立规程等级。省略时使用当前工作台难度，初始默认 13。"},
                         "goal": {
                             "type": "string",
                             "enum": ["winrate", "target_50", "boss", "stability"],

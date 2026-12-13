@@ -1,8 +1,14 @@
 # weiAI 自动训练与 Agent 接入
 
-适用于本仓库的独立规程 20 数据包。无需 Codex、外部模型、联网或云端账号。自动化发生在本机模拟器内，不操作游戏客户端。
+**M8.1 支持独立规程 1–20，默认 13 级、上游拟合规则。** 在工作台首页选择难度，或使用命令行参数 `--difficulty 13`。同一服务同时只训练一个任务，暂停或结束后可切换难度。各难度与规则分别保存策略、成绩和进度。新版本使用独立训练库，保留旧库但不自动导入。
 
-默认训练库为 `runs/webui/lab-m8-fitted.sqlite`。使用 `--rules shipped --port 8766` 切换到原表倍率独立服务，凭据为 `lab-m8-shipped.token`。查询和控制命令须使用同一组参数。详见 [M8 验证](M8_VALIDATION.md)。
+[交给 Dot 训练](DOT_TRAINING.md) · 包含快速试跑、深入训练和报告导出命令。
+
+适用于本仓库的独立规程数据包。无需 Codex、外部模型、联网或云端账号。自动化发生在本机模拟器内，不操作游戏客户端。
+
+创建任务时可传整数 `difficulty`（1–20）。查询时可传 `?difficulty=7` 或请求头 `X-Difficulty: 7`。建议始终显式指定难度。同一服务共用本机令牌。7 级拟合库为 `lab-m81-fitted-d7.sqlite`。
+
+默认训练库为 `runs/webui/lab-m81-fitted.sqlite`。使用 `--rules shipped --port 8766` 切换到原表倍率独立服务，凭据为 `lab-m81-shipped.token`。查询和控制命令须使用同一组参数。详见 [M8 验证](M8_VALIDATION.md)。
 
 ## 最短路径
 
@@ -44,18 +50,18 @@ $job = & $exe status | ConvertFrom-Json
 
 ## HTTP v1 与 OpenAPI
 
-默认凭据文件为项目的 `runs/webui/lab-m8-fitted.token`，首次启动服务时生成。独立移动发行包后位于可执行文件旁的 `runs/webui` 目录。自定义数据库时将 `.sqlite` 后缀替换为 `.token`。仅供本机可信程序使用，禁止将文件内容写入提示词、日志或仓库。OpenAPI 3.1 完整接口定义可通过 `GET http://127.0.0.1:8765/api/v1/openapi.json` 获取。
+默认凭据文件为项目的 `runs/webui/lab-m81-fitted.token`，首次启动服务时生成。独立移动发行包后位于可执行文件旁的 `runs/webui` 目录。自定义数据库时将 `.sqlite` 后缀替换为 `.token`。仅供本机可信程序使用，禁止将文件内容写入提示词、日志或仓库。OpenAPI 3.1 完整接口定义可通过 `GET http://127.0.0.1:8765/api/v1/openapi.json` 获取。
 
 ```powershell
 $base = "http://127.0.0.1:8765/api/v1"
-$token = (Get-Content -Raw .\runs\webui\lab-m8-fitted.token).Trim()
+$token = (Get-Content -Raw .\runs\webui\lab-m81-fitted.token).Trim()
 $headers = @{ Authorization = "Bearer $token" }
 
 # 查询实时资源调度状态
 Invoke-RestMethod -Uri "$base/system" -Headers $headers
 
 # 创建 2 小时无人值守训练任务
-$body = '{"goal":"target_50","durationMinutes":120,"resourceMode":"unattended","preset":"standard"}'
+$body = '{"difficulty":13,"goal":"target_50","durationMinutes":120,"resourceMode":"unattended","preset":"standard"}'
 $job = Invoke-RestMethod -Method Post -Uri "$base/jobs" -Headers $headers -ContentType "application/json" -Body $body
 $url = "$base/jobs/$($job.id)"
 
@@ -77,7 +83,7 @@ Invoke-RestMethod -Uri "$url/failures" -Headers $headers
 | GET | `/api/v1/openapi.json` | 获取 OpenAPI 3.1 接口文档 |
 | GET | `/api/v1/system` | 查询实时 CPU、内存、磁盘、供电与动态并发路数 |
 | GET | `/api/v1/jobs` | 当前运行任务或最近自动任务状态 |
-| POST | `/api/v1/jobs` | 创建自动训练计划（支持 `goal`、`preset`、`cycles`、`durationMinutes`、`maxGames`、`targetWinRate`、`stopNoImprove`、`resourceMode`、`workers`） |
+| POST | `/api/v1/jobs` | 创建自动训练计划（支持 `difficulty`、`goal`、`preset`、`cycles`、`durationMinutes`、`maxGames`、`targetWinRate`、`stopNoImprove`、`resourceMode`、`workers`） |
 | GET | `/api/v1/jobs/{id}` | 任务进度、经验数、质量评估（M7.4）、失败归因（M7.2）与 ETA |
 | POST | `/api/v1/jobs/{id}/pause` | 结算在途对局后暂停，空请求体 |
 | POST | `/api/v1/jobs/{id}/resume` | 从断点恢复任务，空请求体 |

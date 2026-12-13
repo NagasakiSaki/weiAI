@@ -19,6 +19,7 @@ class MigrationTests(unittest.TestCase):
             def current():
                 return identity(DEFAULT_BINARY, research, DEFAULT_DATA)
             initial = current()
+            self.assertEqual((initial["mode"],initial["difficulty"]),("mode_single_13",13))
             self.assertEqual(initial["release"], "v0.2.2")
             db = sqlite3.connect(":memory:")
             self.addCleanup(db.close)
@@ -44,6 +45,7 @@ class MigrationTests(unittest.TestCase):
         env = WeiGym()
         self.addCleanup(env.close)
         obs,_ = env.reset(seed=182925)
+        self.assertEqual(env._match._current().state["match"]["modeId"],"mode_single_13")
         for _ in range(100):
             menu = json.loads(obs)["actions"]
             if '["end"]' in menu:
@@ -57,6 +59,7 @@ class MigrationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             env.probes([1],[-1])
         with env.scenario(11) as fork:
+            self.assertEqual(fork._match._current().state["match"]["modeId"],"mode_single_13")
             self.assertEqual(fork.observe()[0],obs)
             with self.assertRaises(RuntimeError):
                 fork.reset(seed=1)

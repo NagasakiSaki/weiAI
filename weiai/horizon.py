@@ -3,7 +3,7 @@ from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
 from .operations import Operations
-from .roster import MODE, decode, _coverage
+from .roster import decode, _coverage
 
 VICTORIA = "victoriaShip"
 JESS = "涤火杰西卡"
@@ -99,7 +99,7 @@ class Rolling(Operations):
         self.line = line
         self.style = STYLES[line]
         self.band = self.style.band
-        self.rules = tables["config"]["modes"][MODE]
+        self.rules = tables["config"]["modes"][self.mode]
         self.route = ""
         self.plan = {}
         self.history = []

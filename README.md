@@ -1,6 +1,10 @@
 # weiAI · 卫戍协议决策研究室
 
-在本机模拟《明日方舟》卫戍协议独立规程 20，比较运营策略、回看失败局面，训练与验证候选打法。当前研究数据包为 `act3autochess@V3_1_1`。项目不连接游戏客户端，不需要大模型账号。
+**M8.1 支持独立规程 1–20，默认 13 级、上游拟合规则。** 在工作台首页选择难度，或使用命令行参数 `--difficulty 13`。同一服务同时只训练一个任务，暂停或结束后可切换难度。各难度与规则分别保存策略、成绩和进度。新版本使用独立训练库，保留旧库但不自动导入。
+
+[交给 Dot 训练](docs/DOT_TRAINING.md) · 包含快速试跑、深入训练和报告导出命令。
+
+在本机模拟《明日方舟》卫戍协议独立规程，比较运营策略、回看失败局面，训练与验证候选打法。当前研究数据包为 `act3autochess@V3_1_1`。项目不连接游戏客户端，不需要大模型账号。
 
 **M8 的目标是让不同规则下的结果可以复查。** 默认模拟器采用上游拟合倍率，另有原表倍率可供对照。两者在中期存活上存在明显差异，尚无实机录像确认哪一种更准确。模拟成绩不能直接当作游戏通关率。
 
@@ -28,7 +32,7 @@ py -3.13 -m venv .venv
 # 另开原表倍率工作台，使用独立端口和数据库
 .\.venv\Scripts\python.exe -m scripts.webui --rules shipped --port 8766
 # 运行一次默认倍率快速训练
-.\.venv\Scripts\python.exe -m scripts.webui train --preset quick --cycles 1 --wait
+.\.venv\Scripts\python.exe -m scripts.webui train --difficulty 13 --preset quick --cycles 1 --wait
 # 跑集成测试
 .\.venv\Scripts\python.exe -m unittest discover -s tests -q
 ```

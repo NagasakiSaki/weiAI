@@ -19,7 +19,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 
-from simulator.runtime import verify_core
+from simulator.runtime import verify_core, SOLO_DIFFICULTY, solo_mode
 from weiai.advisor import optional_llm_advice
 from weiai.lab import Lab, ROOT, ranking
 from weiai.openapi import build_openapi_spec
@@ -77,6 +77,14 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("请求体必须是 JSON 对象")
         return data
 
+    def requested_level(self, query):
+        value = self.headers.get("X-Difficulty") or query.get("difficulty", [None])[0]
+        if value is None:
+            return None
+        if not re.fullmatch(r"[1-9]|1[0-9]|20",value):
+            raise ValueError("难度应为 1–20")
+        return int(value)
+
     def agent(self, path, method="GET", query=None):
         query = query or {}
         if path == "/api/v1/openapi.json" and method == "GET" and self.valid():
@@ -87,8 +95,9 @@ class Handler(BaseHTTPRequestHandler):
                 auth.encode(), ("Bearer " + self.server.agent_token).encode())):
             return self.reply(dict(error="仅接受本机 Bearer 凭据"), status=403)
 
-        lab = self.server.lab
         try:
+            level = self.requested_level(query)
+            lab = self.server.level_lab(level)
             if path == "/api/v1/system":
                 if method != "GET":
                     raise ValueError("请使用 GET")
@@ -132,6 +141,8 @@ class Handler(BaseHTTPRequestHandler):
             if not match:
                 return self.reply(dict(error="路径无效"), status=404)
             key, op = match.groups()
+            if key and level is None:
+                lab = self.server.find_job(key)
             if key and key not in lab.jobs:
                 return self.reply(dict(error="任务不存在"), status=404)
 
@@ -140,9 +151,17 @@ class Handler(BaseHTTPRequestHandler):
                 if "mode" in data:
                     raise ValueError("无效参数")
                 if not key:
-                    key = lab.action("start", config=dict(mode="auto", **data))
+                    if "difficulty" in data:
+                        solo_mode(data["difficulty"])
+                    requested = data.pop("difficulty",level)
+                    if level is not None and requested != level:
+                        raise ValueError("难度参数冲突")
+                    lab, key = self.server.launch(requested, "start", None, dict(mode="auto", **data))
                 elif op in ("pause", "resume", "stop") and not data:
-                    lab.action(op, key)
+                    if op == "resume":
+                        self.server.launch(level,op,key,None,lab)
+                    else:
+                        lab.action(op, key)
                 else:
                     raise ValueError("无效操作")
                 return self.reply(lab.status(key, False))
@@ -221,7 +240,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if self.path.startswith("/api/v1/"):
-            return self.agent(self.path, "POST")
+            u = urlsplit(self.path)
+            return self.agent(u.path, "POST",parse_qs(u.query))
         if (not self.valid() or self.path != "/api/task" or
                 self.headers.get("X-Lab") != self.server.token or
                 self.headers.get("Origin") != "http://" + self.server.host):
@@ -229,31 +249,107 @@ class Handler(BaseHTTPRequestHandler):
         try:
             data = self._read_json_body(4096)
             act = data.get("action")
+            level = data.get("difficulty")
+            if act == "difficulty":
+                solo_mode(level)
+                lab,_ = self.server.launch(level,act,None,None)
+                return self.reply(dict(difficulty=lab.difficulty))
+            lab = self.server.lab
+            if level is not None and level != lab.difficulty:
+                raise ValueError("难度已切换，请刷新页面")
             if act == "rollback":
                 vid = data.get("versionId")
                 if not vid:
                     raise ValueError("请指定回滚版本")
-                return self.reply(self.server.lab.rollback_model(vid))
+                return self.reply(lab.rollback_model(vid))
             if act == "budget":
-                return self.reply(self.server.lab.update_budget(data.get("id"), data.get("config") or {}))
-            key = self.server.lab.action(act, data.get("id"), data.get("config"))
+                return self.reply(lab.update_budget(data.get("id"), data.get("config") or {}))
+            if act in ("start","resume"):
+                _,key = self.server.launch(level,act,data.get("id"),data.get("config"),lab)
+            else:
+                key = lab.action(act, data.get("id"), data.get("config"))
             return self.reply(dict(id=key))
         except (ValueError, TypeError) as exc:
             return self.reply(dict(error=str(exc)), status=400)
 
     def do_PATCH(self):
         if self.path.startswith("/api/v1/"):
-            return self.agent(self.path, "PATCH")
+            u = urlsplit(self.path)
+            return self.agent(u.path, "PATCH",parse_qs(u.query))
         self.send_error(404)
 
 
 class LocalServer(ThreadingHTTPServer):
     allow_reuse_address = os.name != "nt"
 
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        self.levels = {}
+        self.level_lock = threading.RLock()
+        self.locks = []
+
+    def configure(self, base, lab):
+        self.base = base
+        self.lab = lab
+        self.levels[lab.difficulty] = lab
+
+    def level_lab(self, level):
+        if level is None:
+            return self.lab
+        solo_mode(level)
+        with self.level_lock:
+            if level not in self.levels:
+                file = level_path(self.base,level)
+                try:
+                    lock = exclusive(file)
+                except SystemExit as exc:
+                    raise ValueError(str(exc)) from exc
+                try:
+                    self.levels[level] = Lab(file,level)
+                except Exception:
+                    lock.close()
+                    raise
+                self.locks.append(lock)
+            return self.levels[level]
+
+    def find_job(self,key):
+        with self.level_lock:
+            return next((x for x in self.levels.values() if key in x.jobs),self.lab)
+
+    def launch(self,level,op,key,config,target=None):
+        with self.level_lock:
+            target = target or self.level_lab(level)
+            if self.lab.active and target is not self.lab:
+                raise ValueError("请先暂停或结束当前难度的训练")
+            if getattr(self,"temporary",False) and target is not self.lab:
+                raise ValueError("前台单任务服务不支持切换难度")
+            if op == "start":
+                key = target.action(op,config=config)
+            elif op == "resume":
+                key = target.action(op,key)
+            elif op != "difficulty":
+                raise ValueError("无效操作")
+            self.lab = target
+            return target,key
+
+    def close_levels(self):
+        for lab in self.levels.values():
+            lab.db.close()
+        for lock in self.locks:
+            lock.close()
+        self.db_lock.close()
+
     def server_bind(self):
         if os.name == "nt":
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         super().server_bind()
+
+
+def level_path(base,level):
+    solo_mode(level)
+    if level == SOLO_DIFFICULTY:
+        return base
+    return base.with_name(f"{base.stem}-d{level}{base.suffix}")
 
 
 def exclusive(db):
@@ -303,21 +399,24 @@ def output(status, waiting=False):
 
 
 def remote(url, args, token):
+    headers = {"Authorization":"Bearer "+token, "Content-Type":"application/json"}
+    if args.difficulty is not None:
+        headers["X-Difficulty"] = str(args.difficulty)
     if args.command in ("pause", "resume", "stop", "model") and not args.id:
         raise ValueError("请指定任务 ID")
     if args.command == "system":
-        req = Request(url + "/api/v1/system", headers={"Authorization": "Bearer " + token})
+        req = Request(url + "/api/v1/system", headers=headers)
         with urlopen(req, timeout=10) as r:
             return output(json.load(r))
     if args.command == "models":
-        req = Request(url + "/api/v1/models", headers={"Authorization": "Bearer " + token})
+        req = Request(url + "/api/v1/models", headers=headers)
         with urlopen(req, timeout=10) as r:
             return output(json.load(r))
     if args.command == "rollback":
         if not args.id:
             raise ValueError("请指定模型版本 ID")
         req = Request(url + f"/api/v1/models/{args.id}/rollback", b"{}",
-                      {"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+                      headers)
         with urlopen(req, timeout=10) as r:
             return output(json.load(r))
 
@@ -327,7 +426,7 @@ def remote(url, args, token):
 
     def call(path, body=None):
         req = Request(url + "/api/v1/jobs" + path, None if body is None else json.dumps(body).encode(),
-                      {"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+                      headers)
         try:
             with urlopen(req, timeout=10) as r:
                 return json.load(r)
@@ -352,6 +451,7 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-open", action="store_true")
     parser.add_argument("--db", type=Path)
+    parser.add_argument("--difficulty", type=int, choices=range(1,21), metavar="1..20")
     parser.add_argument("--rules", choices=("fitted","shipped"), default="fitted",
                         help="M8 solo difficulty profile, separately stored")
     parser.add_argument("command", nargs="?", choices=["train", "status", "pause", "resume", "stop", "model", "report", "system", "models", "rollback"])
@@ -379,8 +479,11 @@ def main():
     elif os.environ.get("SIMCORE_SOLO_SCALE"):
         parser.error("请改用 --rules shipped 或移除 SIMCORE_SOLO_SCALE")
     if args.db is None:
-        args.db = HOME / "runs" / "webui" / ("lab-m8-" + args.rules + ".sqlite")
-    token_path = args.db.with_suffix(".token")
+        args.db = HOME / "runs" / "webui" / ("lab-m81-" + args.rules + ".sqlite")
+    base = args.db
+    token_path = base.with_suffix(".token")
+    difficulty = args.difficulty or SOLO_DIFFICULTY
+    args.db = level_path(base,difficulty)
     host = f"127.0.0.1:{args.port}"
     url = "http://" + host
     try:
@@ -393,7 +496,7 @@ def main():
                 parser.error(str(exc))
         with urlopen(url + "/api/info", timeout=2) as r:
             current = json.load(r)
-            if current.get("app") != "weiAI Lab" or current.get("engine",{}).get("profile") != args.rules:
+            if current.get("app") != "weiAI Lab" or current.get("engine",{}).get("profile") != args.rules or (args.difficulty and current.get("engine",{}).get("difficulty") != args.difficulty):
                 parser.error("此端口已有其他版本或规则在运行，请指定其他 --port")
         if not args.no_open:
             webbrowser.open(url)
@@ -404,10 +507,10 @@ def main():
         server.server_close()
         if args.command in ("pause", "stop") or not args.db.is_file():
             if args.command == "system":
-                return output(Lab(args.db).system_status())
+                return output(Lab(args.db,difficulty).system_status())
             parser.error("请先启动工作台")
         try:
-            lab = Lab(args.db)
+            lab = Lab(args.db,difficulty)
             if args.command == "system":
                 return output(lab.system_status())
             if args.command == "models":
@@ -429,10 +532,12 @@ def main():
     verify_core(data)
     server.host = host
     try:
-        server.lab = Lab(args.db)
+        server.lab = Lab(args.db,difficulty)
     except ValueError as exc:
         server.server_close()
         parser.error(str(exc))
+    server.configure(base,server.lab)
+    server.temporary=bool(args.command)
     server.reference = reference()
     server.evaluation = reference(EVALUATION)
     server.token = secrets.token_urlsafe()
@@ -456,7 +561,9 @@ def main():
         finally:
             server.shutdown()
             server.server_close()
-        return output(lab.status(key), True)
+        result = lab.status(key)
+        server.close_levels()
+        return output(result, True)
 
     print(f"weiAI Lab    {url}    Ctrl+C to stop", flush=True)
     if not args.no_open:
@@ -470,6 +577,7 @@ def main():
         server.lab.stop.set()
         if hasattr(server.lab, "thread"):
             server.lab.thread.join()
+        server.close_levels()
 
 
 if __name__ == "__main__":

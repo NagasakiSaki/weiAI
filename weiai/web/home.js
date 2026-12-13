@@ -4,6 +4,26 @@ const presetNames = { quick: "快速试跑", standard: "标准训练", deep: "�
 const goalNames = { winrate: "提升通关率", target_50: "冲刺 50%+ 目标", boss: "攻克 Boss 与后期", stability: "专项修复薄弱环节" };
 const resModeNames = { low: "低负载", balanced: "均衡", high: "高性能", unattended: "无人值守" };
 
+for(let level=1;level<=20;level++){
+  $("difficulty").add(new Option("独立规程 "+level+(level===13?" · 默认":""),level));
+}
+$("difficulty").value="13";
+$("difficulty").onchange=async()=>{
+  if(!info)return;
+  const difficulty=Number($("difficulty").value);
+  $("difficulty").disabled=true;
+  $("go").disabled=true;
+  warn("");
+  try{
+    await request("task",{method:"POST",headers:{"Content-Type":"application/json","X-Lab":info.token},
+      body:JSON.stringify({action:"difficulty",difficulty})});
+    location.reload();
+  }catch(e){
+    $("difficulty").value=String(info.engine.difficulty);
+    warn(e.message);
+    await refresh();
+  }
+};
 let info, job, modelsData, recData, busy = false, fresh = null;
 $("endpoint").textContent = location.origin + "/api/v1/jobs";
 
@@ -258,7 +278,11 @@ async function refresh() {
       request("models").catch(() => null),
       request("recommendations").catch(() => null),
     ]);
+    if(sumRes.difficulty!==info.engine.difficulty){location.reload();return}
     job = sumRes;
+    if(document.activeElement!==$("difficulty") || $("difficulty").disabled)
+      $("difficulty").value=String(job.difficulty);
+    $("difficulty").disabled=!!job.active;
     if (modRes) modelsData = modRes;
     if (recRes) recData = recRes;
     $("online").textContent = "本机在线";
@@ -285,7 +309,7 @@ $("go").onclick = async () => {
     await request("task", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Lab": info.token },
-      body: JSON.stringify({ action, id: job?.id, config: readConfig() }),
+      body: JSON.stringify({ difficulty:info.engine.difficulty, action, id: job?.id, config: readConfig() }),
     });
     fresh = null;
   } catch (e) { warn(e.message); info = null; }
@@ -299,7 +323,7 @@ $("stopBtn").onclick = async () => {
     await request("task", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Lab": info.token },
-      body: JSON.stringify({ action: "stop", id: job.id }),
+      body: JSON.stringify({ difficulty:info.engine.difficulty, action: "stop", id: job.id }),
     });
   } catch (e) { warn(e.message); }
   finally { busy = false; await refresh(); }
@@ -325,7 +349,7 @@ $("modelList").onclick = async e => {
     await request("task", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Lab": info.token },
-      body: JSON.stringify({ action: "rollback", versionId: vid }),
+      body: JSON.stringify({ difficulty:info.engine.difficulty, action: "rollback", versionId: vid }),
     });
   } catch (err) { warn(err.message); }
   finally { busy = false; await refresh(); }

@@ -26,7 +26,7 @@ def evaluate_one(arena, seed, policy):
 def summarize(arena,g,seed,policy):
     result = g["result"]
     last = g["rounds"][min(len(g["rounds"]),14)-1]
-    hp = arena.tables["bosses"][last["boss"]]["bloodByMode"][MODE] if last["boss"] else 0
+    hp = arena.tables["bosses"][last["boss"]]["bloodByMode"][arena.mode] if last["boss"] else 0
     row = dict(seed=seed, policy=policy, stage=g["stage"], passed=result["roundsPassed"],
                      boss=last["boss"] or "", win=int(result["victory"]),
                      hidden=int(result["hiddenReached"]), extra=int(result["hiddenCleared"]),

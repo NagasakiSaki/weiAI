@@ -120,7 +120,7 @@ def examine(arena, seed, turn=0, back=1, samples=2, width=3, depth=2, decision=0
         0.55 * (min(14, g["result"]["roundsPassed"]) / 14.0)
         + 0.45 * (g["rounds"][-1]["stats"]["bossDamage"] / max(1.0, arena.tables["bosses"].get(
             g["rounds"][-1].get("boss") or "", {}
-        ).get("bloodByMode", {}).get("mode_single_20", 4000000.0)) if g["rounds"][-1].get("boss") else 0.0)
+        ).get("bloodByMode", {}).get(arena.mode, 4000000.0)) if g["rounds"][-1].get("boss") else 0.0)
     )
     try:
         for n,(r,label,sig) in enumerate(tape):
@@ -178,7 +178,7 @@ def examine(arena, seed, turn=0, back=1, samples=2, width=3, depth=2, decision=0
             raise ValueError(f"该轮共 {position} 步")
         telemetry = extract_telemetry(arena, g)
         last_w = g["rounds"][min(len(g["rounds"]), 14) - 1]
-        hp = arena.tables["bosses"][last_w["boss"]]["bloodByMode"]["mode_single_20"] if last_w["boss"] else 0
+        hp = arena.tables["bosses"][last_w["boss"]]["bloodByMode"][arena.mode] if last_w["boss"] else 0
         summary_stub = dict(
             win=int(g["result"]["victory"]),
             passed=g["result"]["roundsPassed"],
